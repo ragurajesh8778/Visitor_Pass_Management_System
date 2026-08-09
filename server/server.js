@@ -24,6 +24,8 @@ app.use(
   })
 );
 
+console.log('process.env.CLIENT_URL',process.env.CLIENT_URL)
+
 // Route Files
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
