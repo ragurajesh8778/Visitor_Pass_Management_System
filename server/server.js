@@ -7,8 +7,8 @@ const errorHandler = require('./middleware/errorHandler');
 // Load env vars
 dotenv.config();
 
-// Connect to Database
-connectDB();
+// Connect to Database then auto-seed if empty
+connectDB().then(() => autoSeedDemoData());
 
 const app = express();
 
@@ -23,8 +23,6 @@ app.use(
     credentials: true,
   })
 );
-
-console.log('process.env.CLIENT_URL',process.env.CLIENT_URL)
 
 // Route Files
 const authRoutes = require('./routes/authRoutes');
@@ -61,8 +59,62 @@ const server = app.listen(PORT, () => {
 });
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (err, promise) => {
+process.on('unhandledRejection', (err) => {
   console.error(`Error: ${err.message}`);
 });
+
+// ─── Auto-seed demo accounts if DB is empty ────────────────────────────────
+async function autoSeedDemoData() {
+  try {
+    const User = require('./models/User');
+    const count = await User.countDocuments();
+    if (count > 0) {
+      console.log(`✅ DB already has ${count} users — skipping demo seed.`);
+      return;
+    }
+
+    console.log('🌱 No users found — seeding demo accounts...');
+
+    await User.create([
+      {
+        name: 'Admin User',
+        email: 'admin@example.com',
+        password: 'Admin@123',
+        role: 'admin',
+        employeeId: 'EMP-001',
+        department: 'Administration',
+        phone: '9876543210',
+        isActive: true,
+      },
+      {
+        name: 'FrontDesk Receptionist',
+        email: 'receptionist@example.com',
+        password: 'Receptionist@123',
+        role: 'receptionist',
+        employeeId: 'EMP-002',
+        department: 'Front Desk',
+        phone: '9876543211',
+        isActive: true,
+      },
+      {
+        name: 'John Doe',
+        email: 'employee@example.com',
+        password: 'Employee@123',
+        role: 'employee',
+        employeeId: 'EMP-003',
+        department: 'Engineering',
+        phone: '9876543212',
+        isActive: true,
+      },
+    ]);
+
+    console.log('✅ Demo accounts seeded:');
+    console.log('   admin@example.com       / Admin@123');
+    console.log('   receptionist@example.com / Receptionist@123');
+    console.log('   employee@example.com    / Employee@123');
+  } catch (err) {
+    console.error('❌ Auto-seed failed:', err.message);
+  }
+}
 
 module.exports = app;
